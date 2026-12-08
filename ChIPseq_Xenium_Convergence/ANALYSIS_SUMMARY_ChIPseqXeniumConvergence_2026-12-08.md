@@ -13,66 +13,69 @@ hypothesis requires. Total AZD3965 exposure at harvest is 2.5 h.
 
 ---
 
-## Headline
+## RETRACTION — read this first
 
-**Yes, in neurons, as a distributional shift.** Genes whose promoters gain H3K27ac or
-H3K9ac after ethanol in wild-type hippocampus **but fail to gain it under ACSS2
-knockdown** are shifted *down* in the Xenium `EtOH_MCT1i_vs_EtOH_veh` contrast,
-relative to all other panel genes.
+**The convergence result reported earlier on 2026-12-08 does not hold.** It was built on
+a gene set derived from the deposited peak calls, and that gene set turned out to be
+threshold noise. Redone from the bigWig tracks, the effect disappears.
 
-| Cell type | Mark | n dep. | median log2FC (dep.) | median (other) | shift | expr-matched perm. P | MWU P |
-|---|---|---|---|---|---|---|---|
-| Neuron | H3K27ac | 38 | −0.379 | −0.001 | **−0.378** | **0.0006** (z=−3.74) | 0.0004 |
-| Neuron | H3K9ac | 27 | −0.461 | −0.002 | **−0.458** | **0.0019** (z=−3.69) | 0.0025 |
-| Astrocyte | H3K27ac | 38 | +0.197 | −0.009 | +0.207 | 0.0029 (z=+3.19) | 0.0445 |
-| Astrocyte | H3K9ac | 31 | +0.140 | −0.009 | +0.149 | 0.0498 (z=+1.94) | 0.1724 |
-
-(baseMean floor 50; depth-matched peak calls; two-sided.)
-
-**Three things make the neuron result credible:**
-
-1. **Direction is the predicted one.** ACSS2-dependent genes go down under MCT1i.
-2. **It survives expression matching and strengthens with an expression floor.**
-   A low-count artifact would shrink; neuron H3K9ac goes −0.302 (floor 0) → −0.458 (50)
-   → −0.644 (100), expression-matched P 0.0154 → 0.0019 → 0.0003.
-3. **It is cell-type specific.** The astrocyte shift is in the *opposite* direction and
-   collapses once the floor passes 50 (P = 0.23 at floor 100), i.e. it was low-expression
-   noise. Neurons hold at every floor tested.
-
-### The three-contrast pattern is the real result
-
-Running the same gene set through every alcohol-axis contrast gives the pattern the
-acetate hypothesis predicts (Neuron, H3K27ac, baseMean >= 50):
-
-| Xenium contrast | meaning | shift | expr-matched P |
+| gene set | Xenium contrast (Neuron) | shift | P |
 |---|---|---|---|
-| `EtOH_veh_vs_H2O_veh` | alcohol alone | **+0.457** | **0.0016** |
-| `EtOH_MCT1i_vs_EtOH_veh` | alcohol + MCT1i | **−0.378** | **0.0012** |
-| `H2O_MCT1i_vs_H2O_veh` | MCT1i, no alcohol | +0.130 | 0.22 (n.s.) |
+| peak-derived ACSS2-dependent *(original)* | EtOH alone | +0.457 | 0.0016 |
+| peak-derived ACSS2-dependent *(original)* | EtOH + MCT1i | −0.378 | 0.0012 |
+| **bigWig EtOH-gained** | EtOH alone | **−0.022** | **0.24** |
+| **bigWig EtOH-gained** | EtOH + MCT1i | **+0.027** | **0.25** |
+| **bigWig ACSS2-dependent** | EtOH + MCT1i | **+0.036** | **0.21** |
 
-The set goes **up with alcohol**, **down when MCT1 is blocked**, and **does not move when
-MCT1 is blocked without alcohol on board**. The third row is the specificity control and
-it passes: the effect needs alcohol present, which is what an acetate-supply mechanism
-requires.
+Every shift collapses from ~±0.4 to ~±0.03, all P > 0.15.
 
-H3K9ac gives the same directions in neurons but the alcohol-alone arm is not significant
-(+0.277, P = 0.31); only the MCT1i arm is (−0.458, P = 0.0024).
+**Why the original was wrong.** Presence/absence peak calls are saturated — 15,245 genes
+carry a TSS peak in both WT conditions, and the 508 that "gain" one sit at the **2nd
+percentile** of peak strength. The set contained no plasticity gene and was full of
+`Avp`, `Zpbp`, `Aire`, `Dnmt3l`. The expression-matched permutation controlled for Xenium
+expression but not for the peculiar character of a set drawn from threshold flicker.
 
-**This also revises an earlier concern.** `EtOH_veh_vs_H2O_veh` has **zero** individually
-significant genes at mouse level, so there appeared to be no detectable alcohol response
-in the Xenium data. At gene-set level there is one — it is just distributed across many
-genes, none individually passing FDR at n = 2 vs 2. Defining the set externally from the
-ChIP-seq is what made it visible.
+**The ACSS2-dependence split cannot be made from this data at all.** With the bigWigs,
+78.0% of ethanol-gained genes classify as ACSS2-dependent; shuffling the KD effect across
+genes gives 79.1% ± 1.1% (**z = −1.00**). The split carries no information.
+`EtOH_effect_WT` vs `EtOH_effect_KD`: rho = −0.059.
 
-**Astrocytes mirror neurons**, down with alcohol and up with MCT1i. Whether that is real
-biology (astrocytes supplying the substrate) or Xenium segmentation crosstalk between
-adjacent neurons and astrocytes cannot be settled from this data.
+**Root cause — one pooled track per condition.** Track-to-track Spearman is ~0.72–0.75
+for *every* pair, with no relation to the design:
 
-**What it is not:** a list of validated genes. Only 3 of 65 ACSS2-dependent genes reach
-padj < 0.05 individually (`Col26a1` 0.016, `Alk` 0.031, `Htr2a` 0.048). The finding is a
-shift in a distribution, not gene-level evidence.
+| pair | rho |
+|---|---|
+| WT.Untreated vs KD.Untreated *(near-identical biology)* | 0.725 |
+| WT.Untreated vs WT.EtOH *(differs by ethanol)* | 0.719 |
+| WT.Untreated vs KD.EtOH *(most different)* | **0.751** |
 
----
+The most different pair correlates best. Between-track variation is dominated by
+technical noise, not treatment, so a difference of two single tracks cannot isolate an
+ethanol effect gene-by-gene — let alone an ACSS2 interaction.
+
+## What does survive
+
+**1. A valid ethanol-gained gene list.** From the bigWigs, with an IEG positive control
+that passes — percentile of `EtOH_effect_WT`: `Fosb` 99.3, `Dusp1` 98.5, `Junb` 98.1,
+`Arc` 94.7, `Nr4a1` 90.2, `Egr1` 80.6 (`Fos`, `Npas4`, `Bdnf` flat at ~50th). Real
+ethanol signal rises above the noise **in aggregate at the top of the ranking**, even
+though per-gene differences are unreliable. 1,306 genes above the 90th percentile, 289 on
+the Xenium panel. File:
+`GSE122186_H3K27ac_EtOHGainedGenes_ranked_..._2026-12-08.csv` — use `EtOH_effect_WT`,
+**ignore the `set` column's ACSS2 labels**.
+
+**2. A weak continuous correlation, with a failing control.** In neurons,
+`EtOH_effect_WT` vs Xenium log2FC: rho = **+0.075** (EtOH alone, p=6e-5) and **−0.046**
+(EtOH+MCT1i, p=0.015) — both the predicted direction. But MCT1i alone gives **+0.046**
+(p=0.014), the same sign as ethanol where it should be ~0. The control does not pass, and
+rho=0.075 is under 1% of variance. Suggestive at best; not a result.
+
+## Bottom line
+
+This dataset cannot answer whether MCT1 inhibition blocks ACSS2-dependent alcohol
+acetylation. Not because the question is wrong — because GEO deposits only pooled tracks.
+Answering it needs replicate-level ChIP-seq: the 36 SRA runs reprocessed, or your own
+experiment.
 
 ## Scripts
 
