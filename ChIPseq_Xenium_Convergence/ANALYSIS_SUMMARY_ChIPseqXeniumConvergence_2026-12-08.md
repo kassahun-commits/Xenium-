@@ -197,12 +197,12 @@ All in
    biology or Xenium segmentation crosstalk before it goes in a figure legend.
 6. **A neuron-only gene subset** — `Pitx2`, `Shox2`, `Ackr1`, `Flt1`, `Col1a1`, `Aif1`
    in the neuron list are likely segmentation spillover. Retest on a cleaner subset.
-7. **Rename the stale `PI_Summary_XeniumAmygdala_*` files** to `XeniumHippocampus`
-   (1 in `current/`, 2 in `previous_versions/`). Awaiting go-ahead.
 
 **Settled during the session, kept here for the record:**
 
 - Dosing order confirmed: AZD3965 is a **pretreatment**, 30 min before the ethanol gavage.
+- The stale `PI_Summary_XeniumAmygdala_*` filenames stay as they are — Naomi declined the
+  rename. The tissue is hippocampus regardless; treat those names as a known-stale label.
 - `H2O_MCT1i_vs_H2O_veh` specificity control was run and **passed** — no shift in neurons
   (P = 0.22 H3K27ac, 0.56 H3K9ac). See the three-contrast table above.
 - MAT2A OE/KD arms **excluded**: those mice received no alcohol, so they are a separate
