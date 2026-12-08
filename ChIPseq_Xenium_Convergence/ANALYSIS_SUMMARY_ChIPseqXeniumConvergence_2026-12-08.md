@@ -6,6 +6,11 @@
 during acute ethanol the same genes whose ethanol-induced histone acetylation requires
 ACSS2 (Mews et al. 2019)?
 
+**Acute design (Xenium):** AZD3965 50 mg/kg --> 30 min --> ethanol 2 g/kg by oral gavage
+--> harvest 2 h after ethanol. The MCT1 inhibitor is a **pretreatment**: it is on board
+before the ethanol-derived acetate load arrives, which is what the acetate-supply
+hypothesis requires. Total AZD3965 exposure at harvest is 2.5 h.
+
 ---
 
 ## Headline
@@ -172,25 +177,35 @@ All in
   so at 50 mg/kg it plausibly hits neuronal MCT2 as well — which *helps* the comparison,
   but it also blocks lactate and ketone transport, not only acetate.
 - **Timepoint mismatch:** Xenium harvest 2 h post-ethanol; Mews ChIP-seq is the 1 h design.
+  Acetate-driven acetylation in Mews peaks early, so a 2 h readout may catch the
+  transcriptional consequence after the acetylation itself has partly resolved. This cuts
+  in favour of the result rather than against it: transcription lags the chromatin mark.
 - **n = 2–3 mice per Xenium group.**
 
 ## Open items / next steps
 
-1. **AZD3965 timing needs confirming** — whether it was given 30 min *before* or *after*
-   the ethanol gavage. Affects the methods text and the interpretation.
-2. **Quantitative acetylation** would strengthen this a lot: download the 4 H3K27ac
+1. **Quantitative acetylation** would strengthen this a lot: download the 4 H3K27ac
    bigWigs (~3.3 GB), quantify signal over a union peak set instead of presence/absence.
    Still n = 1 per condition, but removes the peak-calling threshold entirely.
-3. **Distal regulatory elements** — rerun at `DISTAL_WINDOW` 50 kb; enhancer acetylation
+2. **Distal regulatory elements** — rerun at `DISTAL_WINDOW` 50 kb; enhancer acetylation
    is where the ACSS2 effect was reported to be strongest.
-4. **GSE122181** (acetate ± ACSS2 inhibitor in cultured neurons) is a second, independent
+3. **GSE122181** (acetate ± ACSS2 inhibitor in cultured neurons) is a second, independent
    gene set to test the same way. Not yet downloaded.
-5. **Rename the stale `PI_Summary_XeniumAmygdala_*` files** to `XeniumHippocampus`.
-6. **Done, and it passed** — `H2O_MCT1i_vs_H2O_veh` shows no shift in neurons
-   (P = 0.22 H3K27ac, 0.56 H3K9ac). See the three-contrast table above.
-7. The MAT2A OE/KD arms were **excluded** from the contrast panel: those mice received no
-   alcohol, so they are a separate experiment rather than a control for this axis.
-   (For the record, the set does move there too, +0.54 / +1.01 in neurons — consistent
-   with the set responding to large perturbations generally. Not interpreted here.)
-8. Astrocyte direction is opposite to neurons throughout. Worth deciding whether that is
-   biology or segmentation crosstalk before it goes in a figure legend.
+4. **GSE122384 7v7** — ACSS2-KD vs Control within EtOH, `~ region + knockdown`, after
+   dropping the 6 failed libraries. Confirm the knockdown holds first.
+5. **Astrocyte direction** is opposite to neurons throughout. Decide whether that is
+   biology or Xenium segmentation crosstalk before it goes in a figure legend.
+6. **A neuron-only gene subset** — `Pitx2`, `Shox2`, `Ackr1`, `Flt1`, `Col1a1`, `Aif1`
+   in the neuron list are likely segmentation spillover. Retest on a cleaner subset.
+7. **Rename the stale `PI_Summary_XeniumAmygdala_*` files** to `XeniumHippocampus`
+   (1 in `current/`, 2 in `previous_versions/`). Awaiting go-ahead.
+
+**Settled during the session, kept here for the record:**
+
+- Dosing order confirmed: AZD3965 is a **pretreatment**, 30 min before the ethanol gavage.
+- `H2O_MCT1i_vs_H2O_veh` specificity control was run and **passed** — no shift in neurons
+  (P = 0.22 H3K27ac, 0.56 H3K9ac). See the three-contrast table above.
+- MAT2A OE/KD arms **excluded**: those mice received no alcohol, so they are a separate
+  experiment rather than a control for this axis. (For the record the set does move there,
+  +0.54 / +1.01 in neurons, consistent with it responding to large perturbations
+  generally. Not interpreted here.)

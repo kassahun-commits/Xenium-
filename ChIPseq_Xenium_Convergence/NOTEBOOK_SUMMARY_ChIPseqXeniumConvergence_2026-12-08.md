@@ -21,8 +21,9 @@ ethanol +/- ACSS2 KD) and GSE122181 (cultured neurons, acetate +/- ACSS2 inhibit
 
 Clarified during the session:
 - Tissue is **hippocampus**, not amygdala (several filenames say "Amygdala" and are wrong).
-- Acute design: **2 g/kg ethanol by oral gavage**, **AZD3965 50 mg/kg**, 30 min apart,
-  **harvest 2 h after ethanol**. *(Order still ambiguous — see open questions.)*
+- Acute design, confirmed: **AZD3965 50 mg/kg**, then **30 min later 2 g/kg ethanol by
+  oral gavage**, then **harvest 2 h after the ethanol**. The inhibitor is a pretreatment,
+  so MCT1 is blocked before the acetate load arrives. AZD3965 exposure at harvest is 2.5 h.
 - Goal is two-part: (a) are MCT1i-dampened genes the same as the alcohol-responsive genes
   that lose acetylation under ACSS2 KD, and (b) are the alcohol-responsive genes themselves
   similar.
@@ -112,10 +113,9 @@ superseded files in `previous_versions/`.
 
 ## 6. Open questions / next session
 
-1. **AZD3965 timing** — "2 g/kg gavage given and 30 mins after the AZD3965 at 50 mg/kg"
-   reads as inhibitor *after* ethanol, but pharmacologically a pretreatment is more usual.
-   Needs confirming before the methods text is written. Harvest is 2 h post-ethanol
-   (Mews ChIP-seq is a 1 h design — a real mismatch to state).
+1. **Timepoint mismatch stands** — Xenium harvest is 2 h post-ethanol, Mews ChIP-seq is a
+   1 h design. Worth stating in any legend. Dosing order is settled: AZD3965 pretreatment,
+   30 min before the gavage.
 2. **Quantitative acetylation** — the deposited tracks are merged per condition (n = 1 per
    cell of the 2×2), so there is no statistic on the acetylation side. Downloading the 4
    H3K27ac bigWigs (~3.3 GB) and quantifying over a union peak set would remove the
