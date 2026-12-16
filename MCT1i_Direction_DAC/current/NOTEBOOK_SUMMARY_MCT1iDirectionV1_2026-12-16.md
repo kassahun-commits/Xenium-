@@ -63,6 +63,21 @@ p = 0.15** — not distinguishable from a coin flip.
 
 ## Open items
 
+- **Possible tissue-composition confound in MCT1i vs control (raised 2026-12-16, not
+  investigated — Naomi deferred).** The top 100 genes for that contrast are led by
+  `Chrnb4` (+5.18), `Slc5a7`, `Tac2`, `Pou4f1`, `Nhlh2`, `Cbln1` — a medial habenula
+  signature — plus regional patterning genes `Zic1`/`Zic2`/`Zic4`, `Tfap2b`, `Foxp2`.
+  These are cell-identity and regional markers, not metabolic or activity genes, which an
+  MCT1 inhibitor has no obvious route to regulate at 36-fold. The simpler reading is that
+  the MCT1i sections captured more habenula tissue than the control sections, i.e. a
+  sectioning/registration difference presenting as a treatment effect. That would also
+  explain the up-skew in the MCT1i column and why these genes fail at the mouse level
+  despite large, reproducible effect sizes.
+  **Check when resumed:** cell-type and subregion proportions between `H2O_MCT1i` and
+  `H2O_veh`, and the spatial location of `Chrnb4`-positive cells. If confirmed, it affects
+  the heat maps and the top-gene list, not just this contrast.
+  List: `XeniumV1_MCT1i_vs_control_Top100DiffGenes_RankedByAbsLog2FC_Neuron_wilcoxPadj0p001Lfc0p5_MCT1iDirectionV1_2026-12-16.csv`
+
 - **IEG direction.** `Fos`, `Arc`, `Egr1`, `Egr2`, `Bdnf`, `Npas4` all sit BELOW water at
   2 h post-gavage, consistently and in both tests. Acute ethanol is normally reported to
   induce them. This sits upstream of the MCT1i question: if ethanol is not inducing IEGs
