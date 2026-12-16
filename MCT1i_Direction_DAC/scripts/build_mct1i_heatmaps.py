@@ -84,7 +84,11 @@ def main():
     ap.add_argument("--chip-list", required=True, type=Path)
     ap.add_argument("--celltype", default=S.CELLTYPE)
     ap.add_argument("--sig-thresh", type=float, default=0.05)
-    ap.add_argument("--clip", type=float, default=2.0)
+    ap.add_argument("--clip", type=float, default=S.HEAT_CLIP,
+                    help="colour saturates at +/- this (default %(default)s)")
+    ap.add_argument("--white-lo", type=float, default=S.HEAT_WHITE_LO)
+    ap.add_argument("--white-hi", type=float, default=S.HEAT_WHITE_HI,
+                    help="values between white-lo and white-hi render flat white")
     ap.add_argument("--n-chip", type=int, default=30)
     ap.add_argument("--outdir", required=True, type=Path)
     ap.add_argument("--date", default=_date.today().isoformat())
@@ -105,7 +109,7 @@ def main():
     ch = ch[ch.gene.isin(m.index)].nlargest(a.n_chip, "EtOH_effect_WT")
     C = m.reindex(ch.gene.tolist()).sort_values(ecol, ascending=False)
 
-    cmap = plt.get_cmap("RdBu_r").copy(); cmap.set_bad("#E8E8E8")
+    cmap = S.heat_cmap(a.clip, a.white_lo, a.white_hi)
     fig = plt.figure(figsize=(8.6, 7.4))
     gs = GridSpec(2, 3, figure=fig, width_ratios=[1.0, 1.0, 1.0],
                   height_ratios=[1, 0.040], wspace=0.55, hspace=0.30)
@@ -120,7 +124,9 @@ def main():
 
     cax = fig.add_subplot(gs[1, 1])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
-    cb.set_label(f"log2FC vs water  (clipped ±{a.clip:g})", fontsize=9)
+    cb.set_label(f"log2FC vs water   white = |log2FC| < {a.white_hi:g},"
+                 f"  colour saturates at ±{a.clip:g}", fontsize=9)
+    cb.set_ticks([-a.clip, a.white_lo, 0, a.white_hi, a.clip])
     cb.ax.tick_params(labelsize=8.5, length=2)
     cb.outline.set_linewidth(0.6)
 

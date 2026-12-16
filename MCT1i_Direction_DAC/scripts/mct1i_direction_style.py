@@ -41,3 +41,36 @@ def stamp(analysis, plot, comparison, date, ext="pdf"):
     """Self-descriptive filename: source_analysis_plot_comparison_celltype_project_date."""
     parts = [SOURCE, analysis] + ([plot] if plot else []) + [comparison, CELLTYPE, PROJECT, date]
     return "_".join(parts) + "." + ext
+
+
+# --- diverging colormap with a flat white band ------------------------------
+# Same construction as build_heatmaps_crossCT.py, so this project matches the
+# existing V1/V2 heat maps (the "whiteneg1p0to1p0" style).
+HEAT_CLIP     = 5.0     # colour saturates at +/- this
+HEAT_WHITE_LO = -1.0    # values in [WHITE_LO, WHITE_HI] render flat white
+HEAT_WHITE_HI = 1.0
+
+def heat_cmap(clip=HEAT_CLIP, white_lo=HEAT_WHITE_LO, white_hi=HEAT_WHITE_HI,
+              base="RdBu_r", n=256):
+    """Diverging map whose [white_lo, white_hi] band is flat white; the base
+    map's white->dark gradient is compressed into |v| > white_hi."""
+    from matplotlib.colors import LinearSegmentedColormap
+    base_c = plt.get_cmap(base)
+    if white_lo is None or white_hi is None:
+        cmap = base_c.copy()
+    else:
+        vmin, vmax = -clip, clip
+        cols = []
+        for i in range(n):
+            v = vmin + (i / (n - 1)) * (vmax - vmin)
+            if v <= white_lo:
+                pp = 0.5 * (v - vmin) / (white_lo - vmin) if white_lo > vmin else 0.0
+            elif v >= white_hi:
+                pp = 0.5 + 0.5 * (v - white_hi) / (vmax - white_hi) if vmax > white_hi else 1.0
+            else:
+                pp = 0.5
+            cols.append(base_c(pp))
+        cmap = LinearSegmentedColormap.from_list("rdbu_whiteband", cols, N=n)
+    cmap = cmap.copy()
+    cmap.set_bad("#E8E8E8")
+    return cmap
