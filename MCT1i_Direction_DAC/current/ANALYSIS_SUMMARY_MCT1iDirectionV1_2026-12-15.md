@@ -36,15 +36,22 @@ mean). Confirmed in the selected genes themselves (cell-level table):
 
 The `E+M / H2O` column collapses both sets to the same value — textbook regression to the mean.
 
-## Two caveats that must be stated to the committee
+## CORRECTION (same day) — the MCT1i-alone control does NOT fail
 
-1. **The MCT1i-alone control does not behave as the model requires.** With no ethanol there
-   is no alcohol-derived acetate, so MCT1i alone should not move ethanol-responsive genes.
-   It does, in the *same* direction as ethanol: EtOH-up genes +0.34, EtOH-down genes −0.27.
-   `r(EtOH, MCT1i-alone) = +0.520`, against a shared-`H2O_veh` null of **+0.5**.
-2. **There are 0 ethanol-responsive genes in Neurons at padj < 0.05** (1 in Astrocytes) in the
-   pseudobulk. The heat map's gene set comes from the cell-level Wilcoxon test, which treats
-   cells as replicates at n = 2 vs 2 mice.
+An earlier version of this summary stated that MCT1i alone "reproduces the ethanol
+signature" and that the control fails. **That was an over-read and is withdrawn.**
+On shared-baseline axes the MCT1i-alone slope on ethanol is **+0.490** against a
+pure-noise expectation of **+0.5** forced by the shared `H2O_veh` reference. MCT1i alone
+therefore shows **no detectable effect** — which is what the model predicts. The earlier
+"+0.34 / -0.27" bin values were that same shared-baseline artifact, not a real effect.
+
+## The remaining caveat
+
+**There are 0 ethanol-responsive genes in Neurons at padj < 0.05** (1 in Astrocytes). The
+heat map's gene set comes from the cell-level Wilcoxon test, which treats cells as
+replicates at n = 2 vs 2 mice. At raw p < 0.05 there are 142 ethanol genes, but ~238 are
+expected by chance at that threshold, so that set is not evidence of an ethanol effect
+either.
 
 ## The one defensible signal
 
@@ -69,6 +76,11 @@ Inputs (read-only):
 - `/Users/naomi/Desktop/10x/10 Xenium may 2026 data/analysis/current/PI_Master_NvsA_V1_DE_2026-05-28.csv`
 
 Outputs — `/Users/naomi/Desktop/10x/10 Xenium may 2026 data/analysis/current/MCT1i_Direction_DAC/`:
+- `current/XeniumV1_MCT1iDampening_2PanelSharedBaseline_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15.pdf` (+ `.png`, `.csv`, `_stats.csv`)
+  — **preferred figure.** Naomi's design: every axis measured against `H2O_veh`, so
+  y = x means MCT1i changed nothing and y = 0 means the ethanol effect is fully blocked.
+  Observed slope **0.26** (panel A) vs **0.49** for MCT1i alone (panel B), against a
+  shared-baseline null of 0.50. Red/blue = ethanol raw p < 0.05 (97 up, 45 down of 4,750).
 - `current/XeniumV1_MCT1iDirection_3Panel_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15.pdf` (+ `.png`)
 - `current/XeniumV1_MCT1iDirection_3Panel_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15.csv` (source data)
 - `current/XeniumV1_MCT1iDirection_3Panel_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15_stats.csv`
