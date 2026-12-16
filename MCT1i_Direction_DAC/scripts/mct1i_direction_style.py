@@ -46,9 +46,9 @@ def stamp(analysis, plot, comparison, date, ext="pdf"):
 # --- diverging colormap with a flat white band ------------------------------
 # Same construction as build_heatmaps_crossCT.py, so this project matches the
 # existing V1/V2 heat maps (the "whiteneg1p0to1p0" style).
-HEAT_CLIP     = 5.0     # colour saturates at +/- this
-HEAT_WHITE_LO = -1.0    # values in [WHITE_LO, WHITE_HI] render flat white
-HEAT_WHITE_HI = 1.0
+HEAT_CLIP     = 3.0     # colour saturates at +/- this
+HEAT_WHITE_LO = -0.5    # values in [WHITE_LO, WHITE_HI] render flat white
+HEAT_WHITE_HI = 0.5
 
 def heat_cmap(clip=HEAT_CLIP, white_lo=HEAT_WHITE_LO, white_hi=HEAT_WHITE_HI,
               base="RdBu_r", n=256):

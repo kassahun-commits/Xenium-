@@ -126,7 +126,8 @@ def main():
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
     cb.set_label(f"log2FC vs water   white = |log2FC| < {a.white_hi:g},"
                  f"  colour saturates at ±{a.clip:g}", fontsize=9)
-    cb.set_ticks([-a.clip, a.white_lo, 0, a.white_hi, a.clip])
+    # 0 is omitted: it sits inside the white band and collides with its edges
+    cb.set_ticks([-a.clip, a.white_lo, a.white_hi, a.clip])
     cb.ax.tick_params(labelsize=8.5, length=2)
     cb.outline.set_linewidth(0.6)
 
