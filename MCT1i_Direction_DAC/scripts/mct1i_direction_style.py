@@ -37,9 +37,23 @@ def apply():
         "axes.spines.top": False, "axes.spines.right": False,
     })
 
-def stamp(analysis, plot, comparison, date, ext="pdf"):
-    """Self-descriptive filename: source_analysis_plot_comparison_celltype_project_date."""
-    parts = [SOURCE, analysis] + ([plot] if plot else []) + [comparison, CELLTYPE, PROJECT, date]
+def _num(x):
+    """1.0 -> 1p0, -0.5 -> neg0p5 (same convention as build_heatmaps_crossCT.py)."""
+    return str(x).replace("-", "neg").replace(".", "p")
+
+
+def band_tag(white_lo, white_hi, clip):
+    """e.g. whiteneg1p0to1p0clip3 — matches the existing V1/V2 heat map naming."""
+    return f"white{_num(white_lo)}to{_num(white_hi)}clip{_num(clip)}"
+
+
+def stamp(analysis, plot, comparison, date, extra=None, ext="pdf"):
+    """Self-descriptive filename:
+    source_analysis_plot_comparison_celltype[_extra]_project_date."""
+    parts = [SOURCE, analysis] + ([plot] if plot else []) + [comparison, CELLTYPE]
+    if extra:
+        parts.append(extra)
+    parts += [PROJECT, date]
     return "_".join(parts) + "." + ext
 
 

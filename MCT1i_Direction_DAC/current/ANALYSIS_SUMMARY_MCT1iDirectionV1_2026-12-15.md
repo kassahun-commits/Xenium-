@@ -90,7 +90,7 @@ behaviour before building any argument on this dataset's ethanol arm.
 
 ## Parameters
 
-Heat map colour: white band |log2FC| < 0.5, colour saturates at ±3 (`HEAT_WHITE_LO/HI`, `HEAT_CLIP` in the style file; same white-band construction as the existing V1/V2 `whiteneg1p0to1p0` heat maps, with a narrower band). At the ±0.5 band 75% of panel A cells and 79% of panel B cells carry colour, against 51% at ±1.
+Heat map colour: panels A and B use the white-band map (same construction as the existing V1/V2 `whiteneg1p0to1p0` heat maps), colour saturating at ±3. **Panel C always uses the plain gradient with no white band**, scaled to its own range (±2): nothing in that set exceeds |1.87|, so a white band erases it. The two scales have separate colour bars. Two band widths are kept side by side in `current/`, tagged in the filename: `whiteneg0p5to0p5clip3p0Cplain` and `whiteneg1p0to1p0clip3p0Cplain`.
 
 `PADJ_CUTOFF 0.05` · `ETOH_BIN_LFC 0.25` · `TOP_N_HEATMAP 50` · `SEL_LFC 0.5` · `SEL_PADJ 1e-3`
 All from `scripts/mct1i_direction_style.py`. Figure text editable (`pdf.fonttype = 42`).

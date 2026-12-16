@@ -89,6 +89,12 @@ def main():
     ap.add_argument("--white-lo", type=float, default=S.HEAT_WHITE_LO)
     ap.add_argument("--white-hi", type=float, default=S.HEAT_WHITE_HI,
                     help="values between white-lo and white-hi render flat white")
+    ap.add_argument("--c-plain", dest="c_plain", action="store_true", default=True,
+                    help="panel C uses the plain gradient, no white band (default)")
+    ap.add_argument("--c-banded", dest="c_plain", action="store_false",
+                    help="give panel C the same white band as A and B")
+    ap.add_argument("--c-clip", type=float, default=None,
+                    help="colour limit for panel C; default fits panel C's own range")
     ap.add_argument("--n-chip", type=int, default=30)
     ap.add_argument("--outdir", required=True, type=Path)
     ap.add_argument("--date", default=_date.today().isoformat())
@@ -110,6 +116,15 @@ def main():
     C = m.reindex(ch.gene.tolist()).sort_values(ecol, ascending=False)
 
     cmap = S.heat_cmap(a.clip, a.white_lo, a.white_hi)
+    # Panel C never gets the white band: nothing in that set exceeds ~1.9, so a
+    # white band would erase it. It uses the plain gradient at a clip matched to
+    # its own range, with its own colour bar so the two scales are not confused.
+    c_clip = a.c_clip if a.c_clip else float(
+        max(0.5, np.ceil(np.nanmax(np.abs(C[[l for l, _ in COMPS]].to_numpy())) * 2) / 2))
+    cmap_c = S.heat_cmap(c_clip, None, None) if a.c_plain else cmap
+    if not a.c_plain:
+        c_clip = a.clip
+
     fig = plt.figure(figsize=(8.6, 7.4))
     gs = GridSpec(2, 3, figure=fig, width_ratios=[1.0, 1.0, 1.0],
                   height_ratios=[1, 0.040], wspace=0.55, hspace=0.30)
@@ -119,17 +134,23 @@ def main():
               f"({int((A[ecol]>0).sum())} up, {int((A[ecol]<0).sum())} down)", cmap)
     draw(fig.add_subplot(gs[0, 1]), B, a.clip, True,
          f"B  Immediate-early genes\n     n = {len(B)}", cmap)
-    draw(fig.add_subplot(gs[0, 2]), C, a.clip, True,
-         f"C  H3K27ac ethanol-gained\n     top {len(C)} (GSE122186)", cmap)
+    im_c = draw(fig.add_subplot(gs[0, 2]), C, c_clip, True,
+                f"C  H3K27ac ethanol-gained\n     top {len(C)} (GSE122186)", cmap_c)
 
-    cax = fig.add_subplot(gs[1, 1])
-    cb = fig.colorbar(im, cax=cax, orientation="horizontal")
-    cb.set_label(f"log2FC vs water   white = |log2FC| < {a.white_hi:g},"
-                 f"  colour saturates at ±{a.clip:g}", fontsize=9)
+    cb = fig.colorbar(im, cax=fig.add_subplot(gs[1, 0:2]), orientation="horizontal")
+    cb.set_label(f"A and B:  log2FC vs water,  white = |log2FC| < {a.white_hi:g},"
+                 f"  saturates at ±{a.clip:g}", fontsize=8.5)
     # 0 is omitted: it sits inside the white band and collides with its edges
     cb.set_ticks([-a.clip, a.white_lo, a.white_hi, a.clip])
-    cb.ax.tick_params(labelsize=8.5, length=2)
-    cb.outline.set_linewidth(0.6)
+
+    cb_c = fig.colorbar(im_c, cax=fig.add_subplot(gs[1, 2]), orientation="horizontal")
+    cb_c.set_label(f"C:  log2FC vs water,  no white band,\nsaturates at ±{c_clip:g}",
+                   fontsize=8.5, linespacing=1.4)
+    cb_c.set_ticks([-c_clip, 0, c_clip])
+
+    for bar in (cb, cb_c):
+        bar.ax.tick_params(labelsize=8.5, length=2)
+        bar.outline.set_linewidth(0.6)
 
     fig.suptitle(f"{a.celltype} (V1) — every column vs water control (H2O_veh); "
                  f"rows ordered by the EtOH column",
@@ -139,7 +160,9 @@ def main():
              "EtOH column and will fade somewhat even with no drug effect.",
              ha="center", fontsize=8, color="#555555", style="italic")
 
-    base = S.stamp("MCT1iDampening", "Heatmap3Sets", "EtOHvsMCT1i", a.date, ext="")[:-1]
+    base = S.stamp("MCT1iDampening", "Heatmap3Sets", "EtOHvsMCT1i", a.date,
+                   extra=S.band_tag(a.white_lo, a.white_hi, a.clip)
+                   + ("Cplain" if a.c_plain else ""), ext="")[:-1]
     for ext in ("pdf", "png"):
         p = a.outdir / f"{base}.{ext}"
         fig.savefig(p, dpi=S.DPI, bbox_inches="tight"); print("wrote", p.resolve())
