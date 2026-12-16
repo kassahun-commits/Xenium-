@@ -1,6 +1,6 @@
 # Planned: global contrast heat maps — Naomi's notes, 2026-12-16
 
-**Status: not started.** Recorded from Naomi's notes; needs a threshold decision before building.
+**Status: BUILT 2026-12-16 at Wilcoxon padj < 0.05, Neurons.** Recorded from Naomi's notes; needs a threshold decision before building.
 
 ## Goal
 
@@ -72,3 +72,57 @@ switchable row sets is the shortest path; the column list is the `COMPS` constan
 - Which significance threshold (pseudobulk padj / pseudobulk raw p / Wilcoxon padj)?
 - Neurons only, or astrocytes too?
 - Keep column 4 on the same figure as columns 1–3, or split it out?
+
+
+---
+
+# Built 2026-12-16 — results
+
+Threshold chosen by Naomi: **cell-level Wilcoxon padj < 0.05**. Neurons only.
+Figure: `XeniumV1_MCT1iContrasts_Heatmap4Col3Sets_AllContrasts_Neuron_<band>wilcoxon_..._2026-12-16.pdf`
+(two band widths: `whiteneg0p5to0p5clip3p0`, `whiteneg1p0to1p0clip3p0`), with source CSV.
+
+Row counts: A union 2488 · B anchored MCT1i 1461 · C anchored E+M/EtOH 1651.
+
+## The global direction question
+
+| panel | MCT1i vs ctrl | EtOH+MCT1i vs ctrl |
+|---|---|---|
+| A union (n=2488) | 61.3% up, median +0.09 | 76.2% up, median +0.17 |
+| B anchored MCT1i (n=1461) | 65.2% up, median +0.20 | 74.0% up, median +0.16 |
+| C anchored E+M/EtOH (n=1651) | 55.5% up, median +0.05 | 71.8% up, median +0.14 |
+
+Both contrasts skew **up**, and EtOH+MCT1i vs control is the more up-skewed of the two
+(72–76% up across all three row sets). Note this is the opposite of the pseudobulk result
+on all genes, where the MCT1i effect was a 50/50 split — the skew here comes from selecting
+on a pseudoreplicated test.
+
+## Column correlations within each panel
+
+| panel | r(EtOH, MCT1i) | r(EtOH, E+M/ctrl) | r(EtOH, E+M/EtOH) |
+|---|---|---|---|
+| null from shared group | **+0.5** | **+0.5** | **-0.5** |
+| A | +0.580 | +0.152 | -0.757 |
+| B | +0.739 | +0.336 | -0.766 |
+| C | +0.553 | -0.035 | -0.823 |
+
+Reading: the `E+M / EtOH` column runs -0.76 to -0.82 against the EtOH column, well past the
+-0.5 the shared `EtOH_veh` group forces. In panel C, where rows were chosen on that very
+column, it reaches -0.823 — selection on top of the shared group. That column is the visible
+mirror image of column 1 in the figure, and it is the artifact the DAC flagged, now drawn
+explicitly rather than hidden.
+
+`r(EtOH, MCT1i)` sits at or above its +0.5 null in every panel, so MCT1i-alone tracking
+ethanol is still not separable from the shared-baseline effect at this threshold.
+
+## Caveat carried on the figure
+
+Rows come from a test that treats cells as replicates at n = 2 vs 2 mice, so counts in the
+thousands reflect inflated significance; the same contrasts give 0-143 genes at pseudobulk
+padj. Panels B and C select rows on a column displayed in the same panel, so that column is
+not independent evidence.
+
+## Still open
+
+- Astrocytes not built (Naomi asked for neurons previously; counts are in the table above).
+- Whether to show column 4 at all, given it is the artifact column.
