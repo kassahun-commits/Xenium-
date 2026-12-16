@@ -85,7 +85,11 @@ def main():
     ap.add_argument("--celllevel", required=True, type=Path,
                     help="cell-level Wilcoxon DE table")
     ap.add_argument("--celltype", default=S.CELLTYPE)
-    ap.add_argument("--sig-thresh", type=float, default=0.05)
+    ap.add_argument("--sig-thresh", type=float, default=S.WILCOX_PADJ,
+                    help="Wilcoxon padj cutoff (default %(default)s)")
+    ap.add_argument("--lfc-thresh", type=float, default=S.WILCOX_LFC,
+                    help="minimum |log2FC|; required because the Wilcoxon treats cells "
+                         "as replicates (default %(default)s)")
     ap.add_argument("--clip", type=float, default=S.HEAT_CLIP)
     ap.add_argument("--white-lo", type=float, default=S.HEAT_WHITE_LO)
     ap.add_argument("--white-hi", type=float, default=S.HEAT_WHITE_HI)
@@ -97,7 +101,7 @@ def main():
     S.apply()
     a.outdir.mkdir(parents=True, exist_ok=True)
     lfc, pad = load(a.celllevel, a.celltype)
-    sig = pad < a.sig_thresh
+    sig = (pad < a.sig_thresh) & (lfc.abs() >= a.lfc_thresh)
 
     sets = [
         ("A", "union — significant in any contrast",
@@ -135,8 +139,9 @@ def main():
     fig.suptitle(
         f"{a.celltype} (V1) — first three columns vs water control (H2O_veh); "
         f"last column vs ethanol, after the divider\n"
-        f"rows = cell-level Wilcoxon padj < {a.sig_thresh:g}; that test treats cells as "
-        f"replicates (n = 2 vs 2 mice), so its p-values are inflated",
+        f"rows = cell-level Wilcoxon padj < {a.sig_thresh:g} AND |log2FC| \u2265 "
+        f"{a.lfc_thresh:g}; that test treats cells as replicates (n = 2 vs 2 mice), "
+        f"so the effect-size floor is required",
         fontsize=9.2, x=0.5, y=0.985, linespacing=1.6)
     fig.text(0.5, 0.008,
              "Rows in B and C are selected on a column shown in the same panel, so that "
@@ -144,7 +149,8 @@ def main():
              ha="center", fontsize=8, color="#555555", style="italic")
 
     base = S.stamp("MCT1iContrasts", "Heatmap4Col3Sets", "AllContrasts", a.date,
-                   extra=S.band_tag(a.white_lo, a.white_hi, a.clip) + "wilcoxon",
+                   extra=S.band_tag(a.white_lo, a.white_hi, a.clip)
+                   + f"wilcoxPadj{S._num(a.sig_thresh)}Lfc{S._num(a.lfc_thresh)}",
                    ext="")[:-1]
     for ext in ("pdf", "png"):
         p = a.outdir / f"{base}.{ext}"

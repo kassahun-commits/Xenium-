@@ -130,3 +130,30 @@ not independent evidence.
 ## Still open
 
 - Whether to show column 4 at all, given it is the artifact column.
+
+
+---
+
+# Rebuilt 2026-12-16 — house rule applied
+
+Naomi questioned the row counts: MCT1i vs control gave 1,461 significant genes at
+Wilcoxon padj < 0.05, which is 29% of the 5,104-gene panel. Cause: that contrast compares
+**13,767 cells vs 11,716 cells but only 2 mice vs 2 mice**, so the test's effective n is the
+cell count. Among those 1,461, median |log2FC| was 0.341 and 69% were under 0.5; `Rbbp4`
+changed 4% at padj = 1e-4. The same contrast gives **4** genes at pseudobulk padj.
+
+Rows now require **padj < 1e-3 AND |log2FC| >= 0.5** — the thresholds
+`build_heatmaps_crossCT.py` already uses, so this matches the existing V1/V2 heat maps.
+Both thresholds now live in `scripts/mct1i_direction_style.py` as `WILCOX_PADJ` /
+`WILCOX_LFC`. Previous version retired to `previous_versions/*_v1_padjOnlyNoLfcFloor.*`.
+
+Row counts: A union **1010** (was 2488) · B MCT1i-anchored **359** (was 1461) ·
+C E+M-anchored **631** (was 1651).
+
+| panel | MCT1i vs ctrl | E+M vs ctrl | r(EtOH,MCT1i) | r(EtOH,E+M/ctrl) | r(EtOH,E+M/EtOH) |
+|---|---|---|---|---|---|
+| A (n=1010) | 59% up, +0.16 | 69% up, +0.19 | +0.598 | +0.133 | -0.786 |
+| B (n=359) | 58% up, +0.55 | 69% up, +0.22 | +0.765 | +0.377 | -0.744 |
+| C (n=631) | 48% up, -0.05 | 64% up, +0.13 | +0.550 | -0.124 | -0.857 |
+
+Nulls forced by the shared group: +0.5, +0.5, -0.5 respectively.

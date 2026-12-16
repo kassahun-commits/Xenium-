@@ -10,6 +10,11 @@ CELLTYPE  = "Neuron"
 
 # thresholds (kept identical across every run of this analysis)
 PADJ_CUTOFF   = 0.05
+# House rule for the cell-level Wilcoxon table, matching build_heatmaps_crossCT.py.
+# The Wilcoxon treats cells as replicates (n = 2 vs 2 mice), so a p-value alone calls
+# ~29% of the panel significant at 4% fold changes; the effect-size floor is required.
+WILCOX_PADJ   = 1e-3
+WILCOX_LFC    = 0.5
 ETOH_BIN_LFC  = 0.25     # |log2FC| defining EtOH-up / EtOH-down bins
 TOP_N_HEATMAP = 50       # mirrors build_heatmaps_crossCT.py selection
 SEL_LFC, SEL_PADJ = 0.5, 1e-3
