@@ -64,6 +64,30 @@ contrasts that share a group, so it is suggestive, not conclusive.
 Independent check: selecting ethanol-responsive genes from the Mews 2019 H3K27ac bigWig data
 (external, no circularity) removes the dampening entirely — Neuron p = 0.92, Astrocyte p = 0.46.
 
+
+## Heat map test with independent row sets (added 2026-12-15)
+
+Three row sets, three columns, every column vs the same control (`H2O_veh`), rows ordered
+by the EtOH column. Median log2FC, EtOH column -> EtOH+MCT1i column, Neurons:
+
+| panel | rows | selected on Xenium? | median EtOH | median EtOH+MCT1i | fades? |
+|---|---|---|---|---|---|
+| A  all alcohol-responsive (raw p<0.05) | 142 | **yes** | +1.26 | +0.26 | strongly |
+| B  immediate-early genes | 21 | no | -1.06 | -1.26 | **no** |
+| C  H3K27ac ethanol-gained, top 30 | 30 | no | -0.20 | -0.04 | **no** |
+
+Restricting to the ethanol-UP rows only: A +1.55 -> +0.51 (fades), B +0.09 -> +0.92
+(goes further up), C +0.13 -> +0.09 (flat).
+
+**Conclusion: the dampening appears only in the panel where row selection guarantees it.**
+Both independently chosen row sets show no dampening. This is the same result the earlier
+independent-list test gave (p = 0.92 Neuron), now shown directly rather than as a p-value.
+
+Secondary observation worth checking: in panel B the IEGs sit mostly **negative** in the
+EtOH column, i.e. immediate-early genes went DOWN 2 h after 2 g/kg ethanol. Acute ethanol
+is normally reported to induce them. Worth confirming the harvest timing and the IEG
+behaviour before building any argument on this dataset's ethanol arm.
+
 ## Parameters
 
 `PADJ_CUTOFF 0.05` · `ETOH_BIN_LFC 0.25` · `TOP_N_HEATMAP 50` · `SEL_LFC 0.5` · `SEL_PADJ 1e-3`
@@ -76,6 +100,8 @@ Inputs (read-only):
 - `/Users/naomi/Desktop/10x/10 Xenium may 2026 data/analysis/current/PI_Master_NvsA_V1_DE_2026-05-28.csv`
 
 Outputs — `/Users/naomi/Desktop/10x/10 Xenium may 2026 data/analysis/current/MCT1i_Direction_DAC/`:
+- `current/XeniumV1_MCT1iDampening_Heatmap3Sets_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15.pdf` (+ `.png`, `.csv`)
+  — **preferred figure for the committee.** Three row sets x three columns, all vs water.
 - `current/XeniumV1_MCT1iDampening_2PanelSharedBaseline_EtOHvsMCT1i_Neuron_MCT1iDirectionV1_2026-12-15.pdf` (+ `.png`, `.csv`, `_stats.csv`)
   — **preferred figure.** Naomi's design: every axis measured against `H2O_veh`, so
   y = x means MCT1i changed nothing and y = 0 means the ethanol effect is fully blocked.
