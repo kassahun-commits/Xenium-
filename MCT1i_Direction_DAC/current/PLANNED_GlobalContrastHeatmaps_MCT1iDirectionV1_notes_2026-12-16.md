@@ -122,7 +122,11 @@ thousands reflect inflated significance; the same contrasts give 0-143 genes at 
 padj. Panels B and C select rows on a column displayed in the same panel, so that column is
 not independent evidence.
 
+## Closed
+
+- **Astrocytes: not wanted.** Naomi confirmed neurons only on 2026-12-16. Astrocyte counts
+  remain in the table above if that changes.
+
 ## Still open
 
-- Astrocytes not built (Naomi asked for neurons previously; counts are in the table above).
 - Whether to show column 4 at all, given it is the artifact column.
